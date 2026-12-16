@@ -27,11 +27,15 @@ full pre-/post-rename history.
 **Environment isolation is at the *catalog* level, not the schema level.** The same medallion
 schemas exist in every catalog.
 
-- `dev_{sanitized_user}` — per-developer sandbox, created lazily by `Config.__init__`. Username is
+- `dev_{sanitized_user}` — per-developer sandbox, created with its schemas (`IF NOT EXISTS`, as the
+  developer) by `make deploy env=dev` — the SDP pipeline resource needs its catalog and `raw` schema
+  at deploy time — and again lazily by `Config.__init__` on each run. Username is
   `current_user.me().user_name.split("@")[0]` with non-alphanumerics → `_` (e.g.
   `andre.f.salvati` → `andre_f_salvati`).
 - `staging`, `prod` — shared; provisioned upfront by `make init` (`scripts/sdk_init_workspace.py`),
-  which creates the catalogs, all `MEDALLION_SCHEMAS`, and the grants. Runtime jobs in these envs
+  which creates the catalogs (with SQL `CREATE CATALOG`, so they fall back to the workspace's Default
+  Storage unless `make init storage_root=s3://…` names an external location), all
+  `MEDALLION_SCHEMAS`, and the grants. Runtime jobs in these envs
   must **not** have `CREATE CATALOG` / `CREATE SCHEMA` privilege — that belongs to bootstrap, not
   the runtime wheel. (In `config.py`, `CREATE` calls live only under the `args.env == "dev"` branch.)
 
