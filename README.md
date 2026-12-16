@@ -137,9 +137,10 @@ Other resources:
         client_id     = yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy
         client_secret = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
-7) Deploy and execute on the dev workspace.
+7) Deploy and execute on the dev workspace. `make run` starts the integration test job: its `setup` task creates the `external_source` data, then it runs `job1` and the `job1_sdp` pipeline and validates their output. Run it before starting `job1` on its own in a fresh dev catalog, or `job1` fails with `TABLE_OR_VIEW_NOT_FOUND` on `external_source.order`.
 
         make deploy env=dev
+        make run env=dev
 
 8) Configure CI/CD automation with the service principal ID and secret. Configure [GitHub Actions repository secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions): `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`, and `TEMPLATE_ALERT_EMAILS` (comma-separated on-call addresses).
 
