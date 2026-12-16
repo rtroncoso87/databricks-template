@@ -24,7 +24,8 @@ Developed with the [Databricks AI Dev Kit](https://github.com/databricks-solutio
 make sync              # Install all dependencies via uv
 make unit-test         # Run pytest with coverage
 make pre-commit        # Update and run pre-commit hooks (ruff lint/format)
-make init              # One-time workspace bootstrap (SP, catalogs, schemas, grants). Edit S3 path first.
+make init              # One-time workspace bootstrap (SP, catalogs, schemas, grants). Default storage;
+                       # pass storage_root=s3://bucket to use an external location instead.
                        # If workspace has >1 SQL warehouse, pass --warehouse-name to the underlying script.
 make deploy env=dev    # Generate resources/jobs.yml (jobs + SDP pipeline) + deploy bundle to target env (dev/staging/prod)
 make run env=dev       # Run integration test job on a target env (dev or staging)

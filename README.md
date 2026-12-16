@@ -111,10 +111,15 @@ Other resources:
 
         make sync && make unit-test
         
-5) Initialize the workspace. Create an external location in Databricks and update the `storage-root` parameter in the Makefile. This step will create the catalogs, schemas, service principal, and the required grants. For more details, see [Overview of external locations](https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage#external-locations). Then 
-run:
+5) Initialize the workspace. This step will create the catalogs, schemas, service principal, and the required grants. By default the catalogs use the workspace's default storage, which is all a [Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition) workspace needs:
 
         make init
+
+    To put the catalogs on your own S3 bucket instead, first create an external location in Databricks that covers it (see [Overview of external locations](https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage#external-locations)), then pass its path. The catalog name is appended automatically:
+
+        make init storage_root=s3://your-s3-bucket
+
+    The Databricks storage credential validates only if Databricks' AWS account can assume your IAM role. AWS accounts whose resource control policies deny principals from outside the organization (such as accounts created through the new AWS sign-up experience, also called AWS "projects") reject this, so use the default storage there. If you have more than one SQL warehouse, run `uv run python ./scripts/sdk_init_workspace.py --warehouse-name <name>` directly.
 
 6) Generate a secret for the service principal. In Databricks, go to: Workspace -> Settings -> Identity and access -> Service principals -> Secrets. Generate a new secret for your service principal and update the corresponding profiles in your .databrickscfg file. Your configuration should look similar to this:
 

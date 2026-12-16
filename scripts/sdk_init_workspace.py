@@ -79,10 +79,11 @@ def create_catalogs_and_schemas(workspace: WorkspaceClient, sp_id: str, storage_
         if catalog in existing_cats:
             print(f"  Catalog '{catalog}' already exists, skipping.")
         else:
-            kwargs = {"name": catalog}
-            if storage_root:
-                kwargs["storage_root"] = storage_root.rstrip("/") + f"/{catalog}"
-            workspace.catalogs.create(**kwargs)
+            # SQL rather than workspace.catalogs.create(): the REST API rejects a catalog
+            # without a storage root on Default Storage workspaces (e.g. Free Edition),
+            # while SQL CREATE CATALOG falls back to Default Storage.
+            location = f" MANAGED LOCATION '{storage_root.rstrip('/')}/{catalog}'" if storage_root else ""
+            run_sql(workspace, warehouse_id, f"CREATE CATALOG `{catalog}`{location}")
             print(f"  Created catalog '{catalog}'.")
 
         run_sql(workspace, warehouse_id, f"GRANT ALL PRIVILEGES ON CATALOG `{catalog}` TO `{sp_id}`")

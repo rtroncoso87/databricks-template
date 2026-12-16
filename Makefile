@@ -1,5 +1,6 @@
 env ?= dev
 yes ?=
+storage_root ?=
 
 sync:
 	uv sync --all-extras
@@ -11,8 +12,10 @@ pre-commit:
 	pre-commit autoupdate
 	pre-commit run --all-files
 
+# storage_root is optional: omit it to use the workspace's default storage (e.g. Databricks Free Edition),
+# or pass an S3 path backed by an external location, e.g. make init storage_root=s3://my-bucket
 init:
-	uv run python ./scripts/sdk_init_workspace.py --storage-root s3://your-s3-bucket
+	uv run python ./scripts/sdk_init_workspace.py $(if $(storage_root),--storage-root $(storage_root))
 
 # Print the identity that the $(env) profile authenticates as. Used as a guardrail
 # before deploy/run so it's obvious whether you're acting as the SP or as your own

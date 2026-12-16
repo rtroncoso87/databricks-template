@@ -32,7 +32,7 @@ from databricks.bundles.pipelines import (
 )
 from databricks.sdk import WorkspaceClient
 
-from _sdk_sql import get_warehouse_id
+from _sdk_sql import get_warehouse_id, run_sql
 
 JOB_NAME = "job1"
 PIPELINE_NAME = "job1_sdp"
@@ -494,6 +494,15 @@ def main():
     profile = "dev" if env == "dev" else env
     ws = WorkspaceClient(profile=profile)
     warehouse_id = get_warehouse_id(ws, name=args.warehouse_name)
+
+    if env == "dev":
+        # The SDP pipeline resource needs its catalog and schema to exist at deploy time,
+        # but Config only creates the dev sandbox on the first job run. Create it here,
+        # as the developer, so the first deploy on a fresh workspace succeeds. Keep the
+        # schema list aligned with template.config.MEDALLION_SCHEMAS.
+        run_sql(ws, warehouse_id, f"CREATE CATALOG IF NOT EXISTS `{catalog}`")
+        for schema in ["external_source", "raw", "curated", "report", "ops"]:
+            run_sql(ws, warehouse_id, f"CREATE SCHEMA IF NOT EXISTS `{catalog}`.`{schema}`")
 
     jobs: dict = {JOB_NAME: _build_job(env, sp_id)}
     if env in ("dev", "staging"):
